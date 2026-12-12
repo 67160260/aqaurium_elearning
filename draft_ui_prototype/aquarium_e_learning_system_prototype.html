@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquarium E-Learning System — Interactive Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              950: '#082f49',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ปรับแต่ง Scrollbar ให้ดูสะอาดตา */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .phone-frame {
+      box-shadow: 0 25px 50px -12px rgba(8, 47, 73, 0.25), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- Top Prototype Mode Switcher Bar (แถบสลับมุมมองระหว่างเจ้าหน้าที่ และ ผู้เข้าชม) -->
+  <header class="sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-teal-500 flex items-center justify-center text-white font-bold shadow-inner">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-3 6-4.5 10-4.5s7.5 1.5 10 4.5c-2.5 3-6 4.5-10 4.5S4.5 15 2 12z" />
+            <circle cx="15" cy="11.5" r="1.5" fill="currentColor" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12l-1.5-2.5M2 12l-1.5 2.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base tracking-tight">Aquarium E-Learning</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              UI Prototype
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden md:block">กดสลับโหมดด้านขวาเพื่อดูการทำงานเชื่อมกันระหว่างหลังบ้านและมือถือผู้เข้าชม</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle Pills -->
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 w-full sm:w-auto justify-center">
+        <button id="btn-mode-admin" onclick="switchAppMode('admin')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+          <span>ฝั่งเจ้าหน้าที่ (Back-office)</span>
+        </button>
+        <button id="btn-mode-visitor" onclick="switchAppMode('visitor')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M12 18h.01" />
+          </svg>
+          <span>ฝั่งผู้เข้าชม (สแกน QR หน้าตู้)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container (แทน alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: STAFF / ADMIN BACK-OFFICE CMS                                 -->
+  <!-- ===================================================================== -->
+  <main id="view-admin" class="min-h-[calc(100vh-58px)]">
+
+    <!-- 1.1 ADMIN LOGIN SCREEN (ต่อยอดจากเฟรมที่ 1 ของผู้ใช้) -->
+    <section id="admin-login-screen" class="hidden min-h-[calc(100vh-58px)] flex items-center justify-center p-4 bg-gradient-to-b from-ocean-950 via-ocean-900 to-slate-900">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 border border-sky-100">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-3 6-4.5 10-4.5s7.5 1.5 10 4.5c-2.5 3-6 4.5-10 4.5S4.5 15 2 12z" />
+              <circle cx="15" cy="11.5" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900">Aquarium CMS</h1>
+          <p class="text-sm text-slate-500 mt-1">ระบบจัดการสื่อการเรียนรู้และ Dynamic QR Code</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">อีเมลเจ้าหน้าที่ / รหัสพนักงาน</label>
+            <input type="email" value="academic@aquarium-th.org" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="staff@aquarium.org" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">รหัสผ่าน</label>
+            <input type="password" value="••••••••••••" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
+              <span>จดจำการเข้าสู่ระบบ</span>
+            </label>
+            <span class="text-slate-400">สิทธิ์: ฝ่ายวิชาการ & ผู้ตรวจทาน</span>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition-all">
+            เข้าสู่ระบบจัดการ (Login)
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+          <p class="text-xs text-slate-400">หมายเหตุ: ผู้เข้าชมหน้าตู้จัดแสดงไม่ต้อง Login สามารถสแกน QR ดูได้ทันที</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 ADMIN MAIN WORKSPACE (ต่อยอดจากเฟรมที่ 2 และ 3 ของผู้ใช้) -->
+    <section id="admin-workspace" class="flex min-h-[calc(100vh-58px)]">
+      <!-- Sidebar Navigation (สำหรับจอใหญ่ + เปิด/ปิดบนมือถือ) -->
+      <aside id="admin-sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 shrink-0 justify-between">
+        <div class="p-4">
+          <div class="flex items-center gap-3 px-3 py-2.5 mb-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm">AQ</div>
+            <div>
+              <div class="font-bold text-sm text-slate-900">Aquarium Back-office</div>
+              <div class="text-[11px] text-sky-700">จัดการจุดจัดแสดง & สื่อ AI</div>
+            </div>
+          </div>
+
+          <nav class="space-y-1">
+            <button onclick="switchAdminNav('exhibits')" id="nav-exhibits" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-50 text-sky-700 transition-colors">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                จุดจัดแสดง & QR Code
+              </span>
+              <span id="sidebar-count" class="px-2 py-0.5 text-xs rounded-full bg-sky-600 text-white">5</span>
+            </button>
+
+            <button onclick="switchAdminNav('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+              สถิติภาพรวม (Analytics)
+            </button>
+
+            <button onclick="switchAdminNav('pdpa')" id="nav-pdpa" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              สิทธิ์ & ความปลอดภัย PDPA
+            </button>
+          </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-100">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 mb-3">
+            <div class="text-xs font-semibold text-slate-700">Dynamic QR พร้อมใช้งาน</div>
+            <p class="text-[11px] text-slate-500 mt-0.5">แก้เนื้อหาและกดเผยแพร่ได้ตลอดโดยไม่ต้องพิมพ์ป้ายหน้าตู้ใหม่</p>
+          </div>
+          <button onclick="toggleAdminLogin(true)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-rose-600 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            ดูหน้า Login เจ้าหน้าที่
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Header Bar (อ้างอิงแถบด้านบนจากภาพร่างของผู้ใช้: เมนูซ้าย / ชื่อ Aquarium กลาง / โปรไฟล์ขวา) -->
+        <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" title="เมนู">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg text-slate-900">Aquarium</span>
+              <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">จัดการสื่อ & จุดจัดแสดง</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="hidden sm:block text-right">
+              <div class="text-xs font-semibold text-slate-800">ธัญชนก (ฝ่ายวิชาการ)</div>
+              <div class="text-[11px] text-emerald-600 flex items-center justify-end gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> สิทธิ์อนุมัติเผยแพร่
+              </div>
+            </div>
+            <button onclick="toggleAdminLogin(true)" title="โปรไฟล์ / ออกจากระบบ" class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center font-bold text-xs hover:bg-sky-200 transition-colors">
+              ธช
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Sub-navigation Pills -->
+        <div class="lg:hidden flex gap-2 px-4 py-2.5 bg-white border-b border-slate-200 overflow-x-auto">
+          <button onclick="switchAdminNav('exhibits')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shrink-0">จุดจัดแสดง & QR</button>
+          <button onclick="switchAdminNav('dashboard')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">สถิติภาพรวม</button>
+          <button onclick="switchAdminNav('pdpa')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">สิทธิ์ & PDPA</button>
+        </div>
+
+        <!-- SUB-PAGE A: EXHIBITS LIST (ต่อยอดจากเฟรมที่ 2: Search + Filter + All + Create + รายการรองรับตู้จำนวนมาก) -->
+        <div id="admin-page-exhibits" class="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+          <!-- Header & Primary Action -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">รายการจุดจัดแสดงทั้งหมด (Exhibits & Dynamic QR)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ค้นหา กรองตามโซน หรือแก้ไขเนื้อหา/วิดีโอ AI และแบบทดสอบเสริมได้ตลอดเวลา</p>
+            </div>
+            <button onclick="openExhibitEditor(null)" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm shadow-sky-600/20 transition-all shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>+ Create จุดจัดแสดงใหม่</span>
+            </button>
+          </div>
+
+          <!-- Search & Filter Bar (ปรับปรุงจากภาพร่างให้แยกตัวกรองออกจากปุ่ม Create ชัดเจน) -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <!-- Search Box -->
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input id="admin-search-input" oninput="renderExhibitsTable()" type="text" placeholder="ค้นหาชื่อสัตว์น้ำ, รหัสจุด (เช่น TANK-01) หรือรหัส QR..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <!-- Zone Filter -->
+              <div class="flex items-center gap-2">
+                <select id="admin-zone-filter" onchange="renderExhibitsTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="ALL">โซนทั้งหมด (All Zones)</option>
+                  <option value="โซนแนวปะการัง">โซนแนวปะการัง</option>
+                  <option value="โซนทะเลลึกและฉลาม">โซนทะเลลึกและฉลาม</option>
+                  <option value="โซนแมงกะพรุนเรืองแสง">โซนแมงกะพรุนเรืองแสง</option>
+                  <option value="โซนสัตว์น้ำจืดลุ่มน้ำโขง">โซนสัตว์น้ำจืดลุ่มน้ำโขง</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Status Filter Pills (All / Published / Pending Review / Draft / Hidden) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              <span class="text-xs font-medium text-slate-400 mr-1 shrink-0">สถานะ:</span>
+              <button onclick="setStatusFilter('ALL')" data-status-pill="ALL" class="status-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors shrink-0">ทั้งหมด (All)</button>
+              <button onclick="setStatusFilter('published')" data-status-pill="published" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">เผยแพร่แล้ว (Published)</button>
+              <button onclick="setStatusFilter('pending')" data-status-pill="pending" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">รอตรวจเนื้อหา AI (Pending)</button>
+              <button onclick="setStatusFilter('draft')" data-status-pill="draft" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">แบบร่าง (Draft)</button>
+              <button onclick="setStatusFilter('hidden')" data-status-pill="hidden" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">ซ่อนชั่วคราว (Hidden)</button>
+            </div>
+          </div>
+
+          <!-- Exhibits List / Cards Table -->
+          <div id="exhibits-list-container" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- SUB-PAGE B: CREATE / EDIT EXHIBIT (เฟรมที่ 3: แบ่ง 3 แท็บชัดเจน ไม่เป็นฟอร์มยาว) -->
+        <div id="admin-page-editor" class="hidden p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-5">
+          <!-- Back & Action Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3">
+              <button onclick="closeExhibitEditor()" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors" title="กลับหน้ารายการ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="editor-title" class="text-lg font-bold text-slate-900">แก้ไขจุดจัดแสดง</h2>
+                  <span id="editor-code-badge" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-xs font-mono font-bold">TANK-01</span>
+                </div>
+                <p class="text-xs text-slate-500">การแก้ไขและกด "บันทึกและเผยแพร่" จะอัปเดตไปยัง QR Code ใบเดิมทันที</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+              <button onclick="saveExhibit('draft')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition-colors">
+                บันทึกแบบร่าง
+              </button>
+              <button onclick="saveExhibit('published')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                <span>อนุมัติและเผยแพร่ (Publish)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Editor Tabs -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70">
+              <button onclick="switchEditorTab(1)" id="ed-tab-btn-1" class="py-3.5 px-3 text-xs sm:text-sm font-bold text-sky-700 border-b-2 border-sky-600 bg-white flex items-center justify-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 text-xs flex items-center justify-center">1</span>
+                <span>ข้อมูลทั่วไป & Dynamic QR</span>
+              </button>
+              <button onclick="switchEditorTab(2)" id="ed-tab-btn-2" class="py-3.5 px-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">2</span>
+                <span>สื่อการเรียนรู้ & AI</span>
+              </button>
+              <button onclick="switchEditorTab(3)" id="ed-tab-btn-3" class="py-3.5 px-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">3</span>
+                <span>แบบทดสอบเสริม (ทางเลือก)</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: General Info & Dynamic QR Code -->
+            <div id="ed-tab-1" class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสจุดจัดแสดง (Exhibit ID)</label>
+                    <input id="ed-code" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" placeholder="เช่น TANK-06" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">โซนจัดแสดง (Zone)</label>
+                    <select id="ed-zone" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                      <option value="โซนแนวปะการัง">โซนแนวปะการัง</option>
+                      <option value="โซนทะเลลึกและฉลาม">โซนทะเลลึกและฉลาม</option>
+                      <option value="โซนแมงกะพรุนเรืองแสง">โซนแมงกะพรุนเรืองแสง</option>
+                      <option value="โซนสัตว์น้ำจืดลุ่มน้ำโขง">โซนสัตว์น้ำจืดลุ่มน้ำโขง</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสัตว์น้ำ / หัวข้อจุด (ภาษาไทย)</label>
+                    <input id="ed-name-th" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" placeholder="เช่น ปลาการ์ตูนส้มขาว" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อภาษาอังกฤษ (English Title)</label>
+                    <input id="ed-name-en" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" placeholder="e.g., Ocellaris Clownfish" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อวิทยาศาสตร์ (Scientific Name)</label>
+                    <input id="ed-sci-name" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm italic" placeholder="เช่น Amphiprion ocellaris" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะการอนุรักษ์ (IUCN Status)</label>
+                    <select id="ed-status-iucn" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                      <option value="LC — กังวลน้อยที่สุด (Least Concern)">LC — กังวลน้อยที่สุด (Least Concern)</option>
+                      <option value="NT — ใกล้ถูกคุกคาม (Near Threatened)">NT — ใกล้ถูกคุกคาม (Near Threatened)</option>
+                      <option value="VU — มีแนวโน้มใกล้สูญพันธุ์ (Vulnerable)">VU — มีแนวโน้มใกล้สูญพันธุ์ (Vulnerable)</option>
+                      <option value="EN — ใกล้สูญพันธุ์ (Endangered)">EN — ใกล้สูญพันธุ์ (Endangered)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะการเปิดใช้งานหน้าตู้</label>
+                  <select id="ed-publish-status" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="published">เผยแพร่ให้ผู้เข้าชมเห็น (Published)</option>
+                    <option value="pending">รอผู้เชี่ยวชาญตรวจสอบ (Pending Review)</option>
+                    <option value="draft">แบบร่าง (Draft)</option>
+                    <option value="hidden">ซ่อนชั่วคราว / ปิดปรับปรุงตู้ (Hidden)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Dynamic QR Code Card -->
+              <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 flex flex-col items-center text-center justify-between">
+                <div class="w-full">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-600 text-white">
+                    Dynamic QR Code
+                  </span>
+                  <h3 class="font-bold text-sm text-slate-900 mt-2">ป้าย QR ประจำจุดนี้</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">ลิงก์คงที่ เปลี่ยนเนื้อหาข้างในได้ตลอดโดยไม่ต้องพิมพ์ป้ายใหม่</p>
+                </div>
+
+                <!-- SVG QR Code Representation -->
+                <div class="my-4 p-3 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                  <svg class="w-32 h-32 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+                    <path d="M10 10h25v25H10V10zm5 5v15h15V15H15zm5 5h5v5h-5v-5zM65 10h25v25H65V10zm5 5v15h15V15H70zm5 5h5v5h-5v-5zM10 65h25v25H10V65zm5 5v15h15V70H15zm5 5h5v5h-5v-5z"/>
+                    <rect x="42" y="10" width="6" height="6"/><rect x="52" y="16" width="6" height="12"/><rect x="42" y="28" width="6" height="6"/>
+                    <rect x="10" y="42" width="12" height="6"/><rect x="28" y="42" width="6" height="14"/><rect x="42" y="42" width="16" height="16" rx="3" fill="#0284c7"/>
+                    <rect x="65" y="42" width="10" height="6"/><rect x="82" y="42" width="8" height="12"/><rect x="42" y="65" width="6" height="12"/>
+                    <rect x="54" y="65" width="12" height="6"/><rect x="72" y="65" width="18" height="6"/><rect x="65" y="78" width="10" height="12"/><rect x="82" y="82" width="8" height="8"/>
+                  </svg>
+                </div>
+
+                <div class="w-full space-y-2">
+                  <div id="ed-qr-url" class="text-[11px] font-mono bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 truncate">
+                    aquarium.app/e/TANK-01
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="copyQrLink()" class="flex-1 py-2 px-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                      คัดลอกลิงก์
+                    </button>
+                    <button type="button" onclick="previewInVisitorMode()" class="flex-1 py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-xs font-semibold text-white">
+                      ทดสอบสแกน
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: Learning Content & AI Generator (Human-in-the-Loop) -->
+            <div id="ed-tab-2" class="hidden p-5 sm:p-6 space-y-5">
+              <!-- AI Upload & Generate Box -->
+              <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-50 to-teal-50 border border-sky-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-900">ผู้ช่วย AI สร้างสคริปต์และวิดีโอจากเอกสาร (PDF)</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">อัปโหลดเอกสารวิชาการเพื่อให้ AI ร่างคำบรรยายและวิดีโอเสียงพากย์ (ต้องให้เจ้าหน้าที่ตรวจแก้ก่อนเผยแพร่เสมอ)</p>
+                  </div>
+                </div>
+                <button type="button" onclick="simulateAiGenerate()" id="btn-ai-gen" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 flex items-center gap-2 transition-all">
+                  <span>จำลองอัปโหลด PDF & สร้างด้วย AI</span>
+                </button>
+              </div>
+
+              <!-- Human-in-the-loop Verification Banner -->
+              <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                <span class="flex items-center gap-2 font-medium">
+                  <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                  <span>โปรดตรวจสอบชื่อวิทยาศาสตร์และข้อมูลทางชีววิทยาที่ AI สร้างให้ถูกต้องก่อนกด "อนุมัติและเผยแพร่"</span>
+                </span>
+                <span class="hidden sm:inline font-semibold">Human-in-the-Loop</span>
+              </div>
+
+              <!-- Script & Summary Editors (TH & EN) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">คำบรรยายวิดีโอ & สรุปข้อมูล (ภาษาไทย — ใช้แสดงเมื่อเน็ตช้าด้วย)</label>
+                  <textarea id="ed-desc-th" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">คำบรรยายวิดีโอ & สรุปข้อมูล (English Subtitle & Summary)</label>
+                  <textarea id="ed-desc-en" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+              </div>
+
+              <!-- Video & Audio Status -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ความยาววิดีโอ AI (แนะนำ 45–90 วินาทีสำหรับหน้าตู้)</label>
+                  <input id="ed-video-duration" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" value="01:15 นาที (พากย์ไทย + ซับไทย/อังกฤษ)" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">เกร็ดน่ารู้สั้น ๆ หน้าตู้ (Fun Fact)</label>
+                  <input id="ed-funfact-th" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: Optional Quiz Editor (แบบทดสอบเสริม ไม่บังคับทำ) -->
+            <div id="ed-tab-3" class="hidden p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900">เปิดใช้งานแบบทดสอบเสริมประจำจุดจัดแสดงนี้</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">เป็นกิจกรรมทางเลือก ผู้เข้าชมสามารถเลือกทำหรือไม่ทำก็ได้ และไม่มีการเก็บประวัติหรือนับฐานสะสม</p>
+                </div>
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input id="ed-quiz-enabled" type="checkbox" class="w-5 h-5 rounded text-sky-600 focus:ring-sky-500" />
+                  <span class="text-sm font-semibold text-slate-800">เปิดกิจกรรมเสริม</span>
+                </label>
+              </div>
+
+              <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-700">คำถามประจำตู้ (1 ข้อสั้น ๆ เล่นง่ายหน้าตู้)</div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">โจทย์คำถาม (ภาษาไทย)</label>
+                  <input id="ed-quiz-q" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" placeholder="เช่น ปลาการ์ตูนอาศัยอยู่ร่วมกับสิ่งมีชีวิตใดแบบพึ่งพาอาศัยกัน?" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือกที่ 1</label>
+                    <input id="ed-quiz-opt0" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือกที่ 2</label>
+                    <input id="ed-quiz-opt1" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือกที่ 3</label>
+                    <input id="ed-quiz-opt2" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อที่ถูกต้อง (สำหรับแสดงเฉลยทันที)</label>
+                  <select id="ed-quiz-ans" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="0">ตัวเลือกที่ 1</option>
+                    <option value="1">ตัวเลือกที่ 2</option>
+                    <option value="2">ตัวเลือกที่ 3</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE C: ANALYTICS DASHBOARD (UC6 / R08) -->
+        <div id="admin-page-dashboard" class="hidden p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">สถิติภาพรวมการใช้งาน (Analytics Overview)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">เก็บสถิติแบบไม่ระบุตัวตน (Anonymous Tracking) สอดคล้องกับมาตรฐาน PDPA</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">ยอดสแกน QR สัปดาห์นี้</div>
+              <div class="text-2xl font-bold text-slate-900 mt-1">3,842 <span class="text-xs font-semibold text-emerald-600">+18%</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">เฉลี่ย 548 ครั้ง/วัน</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">จุดจัดแสดงที่เปิดเผยแพร่</div>
+              <div id="stat-published-count" class="text-2xl font-bold text-sky-600 mt-1">4 / 5</div>
+              <div class="text-[11px] text-slate-400 mt-1">อัปเดตเนื้อหาได้ทันทีผ่าน Dynamic QR</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">อัตราการดูวิดีโอจบ</div>
+              <div class="text-2xl font-bold text-slate-900 mt-1">76.4%</div>
+              <div class="text-[11px] text-slate-400 mt-1">วิดีโอสั้น 1 นาทีเหมาะกับหน้าตู้</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">ผู้เข้าชมที่เลือกเล่นแบบทดสอบเสริม</div>
+              <div class="text-2xl font-bold text-teal-600 mt-1">42.1%</div>
+              <div class="text-[11px] text-slate-400 mt-1">กิจกรรมทางเลือก (ไม่บังคับทำ)</div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-900 mb-4">อันดับจุดจัดแสดงที่ถูกสแกนสูงสุด (Top Scanned Exhibits)</h3>
+            <div id="analytics-bars" class="space-y-3.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE D: RBAC & PDPA COMPLIANCE (R10 - R13) -->
+        <div id="admin-page-pdpa" class="hidden p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">การจัดการสิทธิ์และมาตรการ PDPA</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ควบคุมสิทธิ์การเผยแพร่เนื้อหา AI และการคุ้มครองข้อมูลผู้เข้าชม</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm text-slate-900">บทบาทและสิทธิ์การเข้าถึง (Role-Based Access)</h3>
+              <div class="divide-y divide-slate-100 text-xs">
+                <div class="py-2.5 flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-800">ฝ่ายวิชาการ (Content Creator)</div>
+                    <div class="text-slate-500">อัปโหลด PDF, ใช้ AI สร้างสคริปต์, สร้างแบบร่าง</div>
+                  </div>
+                  <span class="px-2 py-1 rounded-md bg-sky-50 text-sky-700 font-semibold">Edit / Draft</span>
+                </div>
+                <div class="py-2.5 flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-800">ผู้เชี่ยวชาญ / หัวหน้าวิชาการ (Approver)</div>
+                    <div class="text-slate-500">ตรวจความถูกต้องทางชีววิทยา และกดอนุมัติเผยแพร่</div>
+                  </div>
+                  <span class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold">Approve & Publish</span>
+                </div>
+                <div class="py-2.5 flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-800">ผู้ดูแลระบบ (System Admin)</div>
+                    <div class="text-slate-500">จัดการบัญชีผู้ใช้ ดูสถิติ และตรวจสอบ PDPA Log</div>
+                  </div>
+                  <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold">Full Access</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm text-slate-900">การปฏิบัติตาม PDPA (R11–R13)</h3>
+              <ul class="space-y-2.5 text-xs text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span><strong>Data Minimization:</strong> ผู้เข้าชมดูข้อมูลและทำแบบทดสอบเสริมได้โดยไม่ต้องกรอกชื่อหรือสมัครสมาชิก</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span><strong>Cookie Consent Banner:</strong> แสดงปุ่ม "ยอมรับทั้งหมด" และ "ปฏิเสธทั้งหมด" ในระดับที่เท่าเทียมกัน</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span><strong>AI Data Safeguard:</strong> ส่งเฉพาะเอกสารวิชาการสาธารณะให้ AI ประมวลผล ไม่ส่งข้อมูลส่วนบุคคลออกนอกประเทศ</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: VISITOR MOBILE WEB EXPERIENCE (จำลองการสแกน QR หน้าตู้)      -->
+  <!-- ===================================================================== -->
+  <main id="view-visitor" class="hidden min-h-[calc(100vh-58px)] py-6 px-4 bg-gradient-to-br from-sky-100 via-cyan-50 to-slate-100">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left Column: QR Scanner Simulator Control (ตัวจำลองการเดินไปสแกน QR หน้าตู้ต่าง ๆ) -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-3xl p-5 border border-sky-200/80 shadow-sm">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 mb-3">
+            <span>จำลองสถานการณ์หน้าตู้จัดแสดง</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">ลองเลือกสแกน QR Code หน้าตู้</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            เมื่อผู้เข้าชมใช้กล้องมือถือสแกนป้าย QR Code หน้าตู้ จะเปิดหน้าเว็บนี้ทันทีโดยไม่ต้องโหลดแอปและไม่ต้องล็อกอิน
+          </p>
+
+          <!-- Simulated QR Buttons List -->
+          <div id="visitor-qr-simulator-list" class="mt-4 space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Low-bandwidth / Offline Graceful Degradation Toggle -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">จำลองสัญญาณเน็ตหน้างาน (R09)</h3>
+              <p class="text-xs text-slate-500">ทดสอบกรณีสัญญาณ Wi-Fi ในโซนตู้จัดแสดงอ่อน</p>
+            </div>
+            <button id="btn-toggle-low-net" onclick="toggleLowNetworkMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+              เน็ตปกติ (4G/Wi-Fi)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Mobile Phone Frame Preview -->
+      <div class="lg:col-span-7 flex justify-center">
+        <div class="w-full max-w-[390px] bg-white rounded-[2.5rem] phone-frame overflow-hidden flex flex-col min-h-[740px] max-h-[820px] relative">
+
+          <!-- Mobile Status Bar -->
+          <div class="bg-ocean-900 text-white px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-medium shrink-0">
+            <span>9:41</span>
+            <span id="mobile-net-indicator" class="flex items-center gap-1.5 text-sky-200">
+              <span>5G • Aquarium Free Wi-Fi</span>
+            </span>
+          </div>
+
+          <!-- Mobile App Top Bar -->
+          <div class="bg-ocean-900 text-white px-4 py-3 flex items-center justify-between border-b border-ocean-800 shrink-0">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVisitorDirectory(true)" class="p-1.5 rounded-lg bg-ocean-800 hover:bg-ocean-700 text-sky-200 text-xs font-semibold flex items-center gap-1" title="ดูจุดจัดแสดงทั้งหมด">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span>จุดอื่น ๆ</span>
+              </button>
+            </div>
+
+            <div class="text-xs font-bold tracking-wide text-sky-100">AQUARIUM GUIDE</div>
+
+            <!-- Language Switcher TH / EN (R04 / Field-notes 6) -->
+            <div class="flex items-center bg-ocean-950 p-0.5 rounded-lg border border-ocean-700 text-[11px] font-bold">
+              <button onclick="setVisitorLang('th')" id="v-lang-th" class="px-2 py-0.5 rounded-md bg-sky-500 text-white">TH</button>
+              <button onclick="setVisitorLang('en')" id="v-lang-en" class="px-2 py-0.5 rounded-md text-sky-300">EN</button>
+            </div>
+          </div>
+
+          <!-- Mobile Scrollable Content -->
+          <div id="visitor-mobile-body" class="flex-1 overflow-y-auto bg-slate-50 relative">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- PDPA Cookie Banner inside Mobile (R11 - Equal Accept/Reject buttons) -->
+          <div id="visitor-pdpa-banner" class="bg-slate-900/95 backdrop-blur text-white p-3.5 text-xs border-t border-slate-700 shrink-0">
+            <p class="text-slate-300 text-[11px] leading-relaxed mb-2.5">
+              เราใช้คุกกี้เพื่อเก็บสถิติการเข้าชมแบบไม่ระบุตัวตน (Anonymous) เพื่อปรับปรุงสื่อการเรียนรู้ภายในพิพิธภัณฑ์
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="dismissPdpaBanner('reject')" class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-center transition-colors">
+                ปฏิเสธทั้งหมด
+              </button>
+              <button onclick="dismissPdpaBanner('accept')" class="py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-center transition-colors">
+                ยอมรับทั้งหมด
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC & STATE MANAGEMENT                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // ข้อมูลตั้งต้นของจุดจัดแสดงในพิพิธภัณฑ์สัตว์น้ำ (จำลองฐานข้อมูลกลางที่เชื่อม 2 ฝั่ง)
+    let exhibits = [
+      {
+        id: 1,
+        code: 'TANK-01',
+        zone: 'โซนแนวปะการัง',
+        nameTh: 'ปลาการ์ตูนส้มขาว',
+        nameEn: 'Ocellaris Clownfish',
+        sciName: 'Amphiprion ocellaris',
+        iucn: 'LC — กังวลน้อยที่สุด (Least Concern)',
+        status: 'published',
+        scans: 1240,
+        emoji: '🐠',
+        colorGrad: 'from-orange-400 to-amber-500',
+        videoDuration: '01:10 นาที',
+        descTh: 'ปลาการ์ตูนส้มขาวอาศัยอยู่ร่วมกับดอกไม้ทะเลแบบพึ่งพาอาศัยกัน เมือกพิเศษบนผิวหนังช่วยป้องกันไม่ให้ถูกเข็มพิษของดอกไม้ทะเลทำร้าย และช่วยไล่ผู้ล่าให้ดอกไม้ทะเลด้วย',
+        descEn: 'Ocellaris clownfish live in a mutualistic symbiosis with sea anemones. A special mucus layer protects them from the anemone’s stinging tentacles while they defend the anemone from predators.',
+        funFactTh: 'ปลาการ์ตูนทุกตัวเกิดมาเป็นเพศผู้ และตัวที่ใหญ่ที่สุดในกลุ่มสามารถเปลี่ยนเพศเป็นตัวเมียได้!',
+        funFactEn: 'All clownfish are born male, and the largest dominant fish in a group can change sex to become female!',
+        quizEnabled: true,
+        quizQTh: 'สิ่งใดช่วยให้ปลาการ์ตูนอาศัยอยู่ในดอกไม้ทะเลได้โดยไม่โดนเข็มพิษ?',
+        quizQEn: 'What protects clownfish from sea anemone stings?',
+        quizOptsTh: ['เมือกพิเศษบนผิวหนัง', 'เกล็ดเหล็กหนาพิเศษ', 'ว่ายน้ำหลบตลอดเวลา'],
+        quizOptsEn: ['Special protective skin mucus', 'Thick armored scales', 'Never touching tentacles'],
+        quizAns: 0
+      },
+      {
+        id: 2,
+        code: 'TANK-02',
+        zone: 'โซนทะเลลึกและฉลาม',
+        nameTh: 'ฉลามครีบดำ',
+        nameEn: 'Blacktip Reef Shark',
+        sciName: 'Carcharhinus melanopterus',
+        iucn: 'VU — มีแนวโน้มใกล้สูญพันธุ์ (Vulnerable)',
+        status: 'published',
+        scans: 980,
+        emoji: '🦈',
+        colorGrad: 'from-sky-600 to-indigo-800',
+        videoDuration: '01:25 นาที',
+        descTh: 'ฉลามครีบดำมีจุดเด่นที่ปลายครีบหลังและครีบหางสีดำชัดเจน มักหากินบริเวณน้ำตื้นใกล้แนวปะการัง มีบทบาทสำคัญในการควบคุมสมดุลประชากรปลาในระบบนิเวศ',
+        descEn: 'Easily recognized by the prominent black tips on its fins, the blacktip reef shark patrols shallow coral reefs and plays a vital role in maintaining marine ecosystem balance.',
+        funFactTh: 'ฉลามไม่มีกระดูกแข็ง โครงสร้างร่างกายทั้งหมดเป็นกระดูกอ่อนที่มีน้ำหนักเบาและยืดหยุ่นสูง',
+        funFactEn: 'Sharks do not have bones; their entire skeleton is made of lightweight, flexible cartilage.',
+        quizEnabled: true,
+        quizQTh: 'โครงสร้างภายในของฉลามครีบดำประกอบด้วยอะไรเป็นหลัก?',
+        quizQEn: 'What is a shark’s skeleton primarily made of?',
+        quizOptsTh: ['กระดูกแข็งเหมือนปลากะพง', 'กระดูกอ่อนที่ยืดหยุ่น', 'เปลือกแข็งหุ้มภายนอก'],
+        quizOptsEn: ['Heavy solid bone', 'Lightweight flexible cartilage', 'External shell'],
+        quizAns: 1
+      },
+      {
+        id: 3,
+        code: 'TANK-03',
+        zone: 'โซนแมงกะพรุนเรืองแสง',
+        nameTh: 'แมงกะพรุนพระจันทร์',
+        nameEn: 'Moon Jellyfish',
+        sciName: 'Aurelia aurita',
+        iucn: 'LC — กังวลน้อยที่สุด (Least Concern)',
+        status: 'published',
+        scans: 890,
+        emoji: '🪼',
+        colorGrad: 'from-violet-500 to-fuchsia-700',
+        videoDuration: '00:55 นาที',
+        descTh: 'แมงกะพรุนพระจันทร์มีลำตัวโปร่งแสงคล้ายร่ม มองเห็นอวัยวะสืบพันธุ์รูปเกือกม้า 4 วงชัดเจนตรงกลางลำตัว เคลื่อนที่ด้วยการบีบตัวเป็นจังหวะช้า ๆ',
+        descEn: 'Moon jellyfish have a translucent bell-shaped body with four distinct horseshoe-shaped gonads visible through the top, moving gently by pulsing their bell.',
+        funFactTh: 'แมงกะพรุนไม่มีสมอง หัวใจ หรือปอด และร่างกายประกอบด้วยน้ำมากกว่า 95%',
+        funFactEn: 'Jellyfish have no brain, heart, or lungs, and their bodies are composed of over 95% water.',
+        quizEnabled: false,
+        quizQTh: 'ร่างกายของแมงกะพรุนพระจันทร์ประกอบด้วยน้ำประมาณกี่เปอร์เซ็นต์?',
+        quizQEn: 'Approximately how much of a moon jellyfish is water?',
+        quizOptsTh: ['50%', '70%', 'มากกว่า 95%'],
+        quizOptsEn: ['50%', '70%', 'Over 95%'],
+        quizAns: 2
+      },
+      {
+        id: 4,
+        code: 'TANK-04',
+        zone: 'โซนสัตว์น้ำจืดลุ่มน้ำโขง',
+        nameTh: 'ปลาบึกแม่น้ำโขง',
+        nameEn: 'Mekong Giant Catfish',
+        sciName: 'Pangasianodon gigas',
+        iucn: 'EN — ใกล้สูญพันธุ์ (Endangered)',
+        status: 'pending',
+        scans: 412,
+        emoji: '🐋',
+        colorGrad: 'from-teal-600 to-emerald-800',
+        videoDuration: '01:30 นาที',
+        descTh: 'ปลาบึกเป็นปลาน้ำจืดไม่มีเกล็ดขนาดใหญ่ที่สุดในโลกชนิดหนึ่ง พบเฉพาะในลุ่มแม่น้ำโขง ตัวเต็มวัยไม่มีฟันและกินพืชน้ำหรือตะไคร่น้ำเป็นอาหารหลัก (เนื้อหารอผู้เชี่ยวชาญยืนยัน)',
+        descEn: 'The Mekong giant catfish is one of the largest freshwater fish in the world. Adults have no teeth and feed mainly on algae and aquatic plants.',
+        funFactTh: 'เมื่อโตเต็มวัย ปลาบึกจะไม่มีฟันและไม่กินปลาเล็กเป็นอาหารเหมือนปลาสวายทั่วไป',
+        funFactEn: 'Adult Mekong giant catfish have no teeth and are strictly herbivorous.',
+        quizEnabled: true,
+        quizQTh: 'อาหารหลักของปลาบึกแม่น้ำโขงเมื่อโตเต็มวัยคืออะไร?',
+        quizQEn: 'What is the main diet of an adult Mekong giant catfish?',
+        quizOptsTh: ['ตะไคร่น้ำและพืชน้ำ', 'ปลาขนาดเล็ก', 'ปูและหอยน้ำจืด'],
+        quizOptsEn: ['Algae and aquatic plants', 'Small fish', 'Freshwater crabs'],
+        quizAns: 0
+      },
+      {
+        id: 5,
+        code: 'TANK-05',
+        zone: 'โซนแนวปะการัง',
+        nameTh: 'เต่าตนุ',
+        nameEn: 'Green Sea Turtle',
+        sciName: 'Chelonia mydas',
+        iucn: 'EN — ใกล้สูญพันธุ์ (Endangered)',
+        status: 'hidden',
+        scans: 320,
+        emoji: '🐢',
+        colorGrad: 'from-emerald-500 to-teal-700',
+        videoDuration: '01:15 นาที',
+        descTh: 'เต่าทะเลขนาดใหญ่ที่กินหญ้าทะเลและสาหร่ายเป็นอาหารหลัก ช่วยเล็มหญ้าทะเลให้เจริญเติบโตอย่างสมบูรณ์ (ตู้จัดแสดงกำลังทำความสะอาดระบบกรองน้ำ)',
+        descEn: 'A large sea turtle that grazes on seagrasses and algae, helping keep seagrass beds healthy and productive.',
+        funFactTh: 'เต่าตนุสามารถกลั้นหายใจใต้น้ำขณะนอนหลับได้นานถึง 4–7 ชั่วโมง',
+        funFactEn: 'Green sea turtles can hold their breath underwater for 4 to 7 hours while resting.',
+        quizEnabled: true,
+        quizQTh: 'เต่าตนุตัวเต็มวัยกินอะไรเป็นอาหารหลัก?',
+        quizQEn: 'What is the primary diet of adult green sea turtles?',
+        quizOptsTh: ['หญ้าทะเลและสาหร่าย', 'แมงกะพรุนพิษ', 'ปะการังแข็ง'],
+        quizOptsEn: ['Seagrass and algae', 'Venomous jellyfish', 'Hard corals'],
+        quizAns: 0
+      }
+    ];
+
+    // App State
+    let currentStatusFilter = 'ALL';
+    let editingExhibitId = null;
+    let visitorCurrentExhibitId = 1;
+    let visitorLang = 'th';
+    let visitorShowQuiz = false;
+    let visitorSelectedChoice = null;
+    let visitorDirectoryOpen = false;
+    let isLowNetwork = false;
+    let isVideoPlaying = false;
+
+    // -----------------------------------------------------------------------
+    // MODE SWITCHING (Admin Back-office <-> Visitor Mobile View)
+    // -----------------------------------------------------------------------
+    function switchAppMode(mode) {
+      const adminView = document.getElementById('view-admin');
+      const visitorView = document.getElementById('view-visitor');
+      const btnAdmin = document.getElementById('btn-mode-admin');
+      const btnVisitor = document.getElementById('btn-mode-visitor');
+
+      if (mode === 'admin') {
+        adminView.classList.remove('hidden');
+        visitorView.classList.add('hidden');
+        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        btnVisitor.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        renderExhibitsTable();
+      } else {
+        adminView.classList.add('hidden');
+        visitorView.classList.remove('hidden');
+        btnVisitor.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        renderVisitorSimulator();
+        renderVisitorPhone();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ADMIN LOGIN & NAVIGATION
+    // -----------------------------------------------------------------------
+    function toggleAdminLogin(showLogin) {
+      document.getElementById('admin-login-screen').classList.toggle('hidden', !showLogin);
+      document.getElementById('admin-workspace').classList.toggle('hidden', showLogin);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      toggleAdminLogin(false);
+      showToast('เข้าสู่ระบบหลังบ้านสำเร็จ (ยินดีต้อนรับฝ่ายวิชาการ)', 'success');
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('admin-sidebar');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('fixed');
+      sb.classList.toggle('inset-y-0');
+      sb.classList.toggle('left-0');
+      sb.classList.toggle('z-40');
+    }
+
+    function switchAdminNav(page) {
+      ['exhibits', 'editor', 'dashboard', 'pdpa'].forEach(p => {
+        document.getElementById(`admin-page-${p}`).classList.add('hidden');
+      });
+      document.getElementById(`admin-page-${page}`).classList.remove('hidden');
+
+      // Update sidebar active styles
+      ['exhibits', 'dashboard', 'pdpa'].forEach(nav => {
+        const btn = document.getElementById(`nav-${nav}`);
+        if (!btn) return;
+        if (nav === page) {
+          btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-50 text-sky-700 transition-colors';
+        } else {
+          btn.className = 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors';
+        }
+      });
+
+      if (page === 'dashboard') renderAnalytics();
+    }
+
+    // -----------------------------------------------------------------------
+    // ADMIN EXHIBITS LIST & FILTERS
+    // -----------------------------------------------------------------------
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const isSelected = btn.getAttribute('data-status-pill') === status;
+        btn.className = isSelected
+          ? 'status-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors shrink-0'
+          : 'status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0';
+      });
+      renderExhibitsTable();
+    }
+
+    function getStatusBadgeHtml(status) {
+      const map = {
+        published: '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>เผยแพร่แล้ว</span>',
+        pending: '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>รอตรวจเนื้อหา AI</span>',
+        draft: '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">แบบร่าง</span>',
+        hidden: '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">ซ่อนชั่วคราว</span>'
+      };
+      return map[status] || map.draft;
+    }
+
+    function renderExhibitsTable() {
+      const search = (document.getElementById('admin-search-input')?.value || '').toLowerCase().trim();
+      const zoneFilter = document.getElementById('admin-zone-filter')?.value || 'ALL';
+      const container = document.getElementById('exhibits-list-container');
+      document.getElementById('sidebar-count').textContent = exhibits.length;
+
+      const filtered = exhibits.filter(item => {
+        const matchSearch = item.nameTh.toLowerCase().includes(search) ||
+                            item.nameEn.toLowerCase().includes(search) ||
+                            item.code.toLowerCase().includes(search);
+        const matchZone = zoneFilter === 'ALL' || item.zone === zoneFilter;
+        const matchStatus = currentStatusFilter === 'ALL' || item.status === currentStatusFilter;
+        return matchSearch && matchZone && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-sm font-semibold text-slate-700">ไม่พบจุดจัดแสดงที่ตรงกับเงื่อนไขการค้นหา</p>
+            <p class="text-xs text-slate-400 mt-1">ลองล้างตัวกรอง หรือกดปุ่ม "+ Create จุดจัดแสดงใหม่"</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-sky-300 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${item.colorGrad} text-white flex items-center justify-center text-2xl shrink-0 shadow-inner">
+              ${item.emoji}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold">${item.code}</span>
+                <h3 class="font-bold text-base text-slate-900">${item.nameTh}</h3>
+                <span class="text-xs text-slate-400">(${item.nameEn})</span>
+                ${getStatusBadgeHtml(item.status)}
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1.5">
+                <span>📍 ${item.zone}</span>
+                <span>🎬 วิดีโอ ${item.videoDuration}</span>
+                <span>🧩 แบบทดสอบเสริม: <strong class="${item.quizEnabled ? 'text-sky-600' : 'text-slate-400'}">${item.quizEnabled ? 'เปิดอยู่' : 'ปิด'}</strong></span>
+                <span>📱 สแกนแล้ว ${item.scans.toLocaleString()} ครั้ง</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 justify-end">
+            <button onclick="quickPreviewVisitor(${item.id})" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition-colors flex items-center gap-1" title="เปิดดูหน้าจอฝั่งผู้เข้าชม">
+              <span>📱 พรีวิว QR</span>
+            </button>
+            <button onclick="duplicateExhibit(${item.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors" title="ทำซ้ำจุดจัดแสดง">
+              ทำซ้ำ
+            </button>
+            <button onclick="toggleHideExhibit(${item.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+              ${item.status === 'hidden' ? 'เปิดเผยแพร่' : 'ซ่อนด่วน'}
+            </button>
+            <button onclick="openExhibitEditor(${item.id})" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+              แก้ไข / จัดการสื่อ
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // ADMIN CREATE / EDIT EXHIBIT (3 TABS)
+    // -----------------------------------------------------------------------
+    function openExhibitEditor(id) {
+      editingExhibitId = id;
+      switchAdminNav('editor');
+      switchEditorTab(1);
+
+      if (id === null) {
+        const nextNum = String(exhibits.length + 1).padStart(2, '0');
+        document.getElementById('editor-title').textContent = 'สร้างจุดจัดแสดงใหม่';
+        document.getElementById('editor-code-badge').textContent = `TANK-${nextNum}`;
+        document.getElementById('ed-code').value = `TANK-${nextNum}`;
+        document.getElementById('ed-zone').value = 'โซนแนวปะการัง';
+        document.getElementById('ed-name-th').value = '';
+        document.getElementById('ed-name-en').value = '';
+        document.getElementById('ed-sci-name').value = '';
+        document.getElementById('ed-status-iucn').value = 'LC — กังวลน้อยที่สุด (Least Concern)';
+        document.getElementById('ed-publish-status').value = 'draft';
+        document.getElementById('ed-qr-url').textContent = `aquarium.app/e/TANK-${nextNum}`;
+        document.getElementById('ed-desc-th').value = '';
+        document.getElementById('ed-desc-en').value = '';
+        document.getElementById('ed-funfact-th').value = '';
+        document.getElementById('ed-quiz-enabled').checked = true;
+        document.getElementById('ed-quiz-q').value = '';
+        document.getElementById('ed-quiz-opt0').value = '';
+        document.getElementById('ed-quiz-opt1').value = '';
+        document.getElementById('ed-quiz-opt2').value = '';
+        document.getElementById('ed-quiz-ans').value = '0';
+      } else {
+        const item = exhibits.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('editor-title').textContent = `แก้ไข: ${item.nameTh}`;
+        document.getElementById('editor-code-badge').textContent = item.code;
+        document.getElementById('ed-code').value = item.code;
+        document.getElementById('ed-zone').value = item.zone;
+        document.getElementById('ed-name-th').value = item.nameTh;
+        document.getElementById('ed-name-en').value = item.nameEn;
+        document.getElementById('ed-sci-name').value = item.sciName;
+        document.getElementById('ed-status-iucn').value = item.iucn;
+        document.getElementById('ed-publish-status').value = item.status;
+        document.getElementById('ed-qr-url').textContent = `aquarium.app/e/${item.code}`;
+        document.getElementById('ed-desc-th').value = item.descTh;
+        document.getElementById('ed-desc-en').value = item.descEn;
+        document.getElementById('ed-funfact-th').value = item.funFactTh;
+        document.getElementById('ed-quiz-enabled').checked = item.quizEnabled;
+        document.getElementById('ed-quiz-q').value = item.quizQTh;
+        document.getElementById('ed-quiz-opt0').value = item.quizOptsTh[0] || '';
+        document.getElementById('ed-quiz-opt1').value = item.quizOptsTh[1] || '';
+        document.getElementById('ed-quiz-opt2').value = item.quizOptsTh[2] || '';
+        document.getElementById('ed-quiz-ans').value = String(item.quizAns);
+      }
+    }
+
+    function closeExhibitEditor() {
+      switchAdminNav('exhibits');
+      renderExhibitsTable();
+    }
+
+    function switchEditorTab(tabNum) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`ed-tab-${n}`).classList.toggle('hidden', n !== tabNum);
+        const btn = document.getElementById(`ed-tab-btn-${n}`);
+        if (n === tabNum) {
+          btn.className = 'py-3.5 px-3 text-xs sm:text-sm font-bold text-sky-700 border-b-2 border-sky-600 bg-white flex items-center justify-center gap-2';
+        } else {
+          btn.className = 'py-3.5 px-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        }
+      });
+    }
+
+    function simulateAiGenerate() {
+      const btn = document.getElementById('btn-ai-gen');
+      const nameTh = document.getElementById('ed-name-th').value.trim() || 'ม้าน้ำหนาม';
+      const nameEn = document.getElementById('ed-name-en').value.trim() || 'Thorny Seahorse';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ AI กำลังวิเคราะห์ PDF และร่างสคริปต์...</span>';
+
+      setTimeout(() => {
+        if (!document.getElementById('ed-name-th').value.trim()) {
+          document.getElementById('ed-name-th').value = nameTh;
+          document.getElementById('ed-name-en').value = nameEn;
+          document.getElementById('ed-sci-name').value = 'Hippocampus histrix';
+        }
+        document.getElementById('ed-desc-th').value = `[ร่างโดย AI จากไฟล์ PDF] ${nameTh} เป็นปลาทะเลขนาดเล็กที่มีส่วนหัวคล้ายม้า ใช้หางเกี่ยวยึดกับปะการังหรือสาหร่ายทะเลเพื่อพรางตัวจากผู้ล่า และดูดกินแพลงก์ตอนขนาดเล็กเป็นอาหาร`;
+        document.getElementById('ed-desc-en').value = `[AI Draft] The ${nameEn} is a small marine fish with a horse-like head. It uses its prehensile tail to anchor onto corals and seagrasses while feeding on tiny plankton.`;
+        document.getElementById('ed-funfact-th').value = 'ม้าน้ำตัวผู้เป็นฝ่ายตั้งท้องและดูแลลูกอ่อนในถุงหน้าท้องจนกว่าจะฟักออกเป็นตัว!';
+
+        if (!document.getElementById('ed-quiz-q').value.trim()) {
+          document.getElementById('ed-quiz-q').value = `พฤติกรรมเด่นของ${nameTh}ในการยึดเกาะกับปะการังคืออะไร?`;
+          document.getElementById('ed-quiz-opt0').value = 'ใช้หางเกี่ยวยึดไว้';
+          document.getElementById('ed-quiz-opt1').value = 'ใช้ครีบหลังดูดติดหิน';
+          document.getElementById('ed-quiz-opt2').value = 'ขุดโพรงทรายอยู่ตลอดเวลา';
+          document.getElementById('ed-quiz-ans').value = '0';
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨ สร้างใหม่ด้วย AI อีกครั้ง</span>';
+        showToast('AI สร้างสคริปต์ วิดีโอ และคำถามตัวอย่างเรียบร้อย โปรดตรวจสอบความถูกต้องก่อนเผยแพร่', 'info');
+      }, 700);
+    }
+
+    function saveExhibit(forcedStatus) {
+      const code = document.getElementById('ed-code').value.trim() || 'TANK-NEW';
+      const nameTh = document.getElementById('ed-name-th').value.trim() || 'สัตว์น้ำจัดแสดงใหม่';
+      const nameEn = document.getElementById('ed-name-en').value.trim() || 'New Marine Exhibit';
+      const status = forcedStatus || document.getElementById('ed-publish-status').value;
+
+      const payload = {
+        code,
+        zone: document.getElementById('ed-zone').value,
+        nameTh,
+        nameEn,
+        sciName: document.getElementById('ed-sci-name').value.trim() || 'Species sp.',
+        iucn: document.getElementById('ed-status-iucn').value,
+        status,
+        videoDuration: document.getElementById('ed-video-duration').value.trim() || '01:00 นาที',
+        descTh: document.getElementById('ed-desc-th').value.trim() || 'ข้อมูลสัตว์น้ำประจำจุดจัดแสดง',
+        descEn: document.getElementById('ed-desc-en').value.trim() || 'Exhibit marine species information.',
+        funFactTh: document.getElementById('ed-funfact-th').value.trim() || 'สัตว์น้ำแต่ละชนิดมีบทบาทสำคัญต่อสมดุลระบบนิเวศ',
+        funFactEn: 'Every marine species plays a vital role in ocean ecosystem balance.',
+        quizEnabled: document.getElementById('ed-quiz-enabled').checked,
+        quizQTh: document.getElementById('ed-quiz-q').value.trim() || 'สัตว์น้ำชนิดนี้อาศัยอยู่ในระบบนิเวศแบบใด?',
+        quizQEn: 'Which ecosystem does this marine species inhabit?',
+        quizOptsTh: [
+          document.getElementById('ed-quiz-opt0').value.trim() || 'ระบบนิเวศทางทะเล/แหล่งน้ำ',
+          document.getElementById('ed-quiz-opt1').value.trim() || 'ทะเลทรายแห้งแล้ง',
+          document.getElementById('ed-quiz-opt2').value.trim() || 'ยอดเขาหิมะ'
+        ],
+        quizOptsEn: ['Marine / Aquatic ecosystem', 'Arid desert', 'Snowy mountain peak'],
+        quizAns: parseInt(document.getElementById('ed-quiz-ans').value, 10) || 0
+      };
+
+      if (editingExhibitId === null) {
+        const newId = Math.max(...exhibits.map(x => x.id), 0) + 1;
+        exhibits.unshift({
+          id: newId,
+          scans: 0,
+          emoji: '🐡',
+          colorGrad: 'from-cyan-500 to-blue-700',
+          ...payload
+        });
+        visitorCurrentExhibitId = newId;
+      } else {
+        const idx = exhibits.findIndex(x => x.id === editingExhibitId);
+        if (idx !== -1) {
+          exhibits[idx] = { ...exhibits[idx], ...payload };
+          visitorCurrentExhibitId = exhibits[idx].id;
+        }
+      }
+
+      showToast(
+        status === 'published'
+          ? `เผยแพร่ "${nameTh}" สำเร็จ! ลิงก์ Dynamic QR อัปเดตเนื้อหาใหม่ทันที`
+          : `บันทึกแบบร่าง "${nameTh}" เรียบร้อยแล้ว`,
+        'success'
+      );
+      closeExhibitEditor();
+    }
+
+    function duplicateExhibit(id) {
+      const orig = exhibits.find(x => x.id === id);
+      if (!orig) return;
+      const newId = Math.max(...exhibits.map(x => x.id), 0) + 1;
+      const nextCode = `TANK-${String(exhibits.length + 1).padStart(2, '0')}`;
+      exhibits.unshift({
+        ...orig,
+        id: newId,
+        code: nextCode,
+        nameTh: `${orig.nameTh} (สำเนา)`,
+        status: 'draft',
+        scans: 0
+      });
+      renderExhibitsTable();
+      showToast(`ทำซ้ำจุดจัดแสดงเป็น ${nextCode} (แบบร่าง) เรียบร้อย`, 'info');
+    }
+
+    function toggleHideExhibit(id) {
+      const item = exhibits.find(x => x.id === id);
+      if (!item) return;
+      item.status = item.status === 'hidden' ? 'published' : 'hidden';
+      renderExhibitsTable();
+      showToast(
+        item.status === 'hidden'
+          ? `ซ่อนจุด ${item.code} ชั่วคราวแล้ว`
+          : `เปิดเผยแพร่จุด ${item.code} อีกครั้งแล้ว`,
+        'info'
+      );
+    }
+
+    function copyQrLink() {
+      const urlText = document.getElementById('ed-qr-url').textContent.trim();
+      const tempInput = document.createElement('input');
+      tempInput.value = `https://${urlText}`;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`คัดลอกลิงก์ Dynamic QR (${urlText}) แล้ว`, 'success');
+    }
+
+    function previewInVisitorMode() {
+      if (editingExhibitId !== null) {
+        visitorCurrentExhibitId = editingExhibitId;
+      }
+      visitorShowQuiz = false;
+      visitorDirectoryOpen = false;
+      switchAppMode('visitor');
+    }
+
+    function quickPreviewVisitor(id) {
+      visitorCurrentExhibitId = id;
+      visitorShowQuiz = false;
+      visitorDirectoryOpen = false;
+      switchAppMode('visitor');
+    }
+
+    // -----------------------------------------------------------------------
+    // ANALYTICS RENDERER
+    // -----------------------------------------------------------------------
+    function renderAnalytics() {
+      const pubCount = exhibits.filter(x => x.status === 'published').length;
+      document.getElementById('stat-published-count').textContent = `${pubCount} / ${exhibits.length}`;
+
+      const maxScans = Math.max(...exhibits.map(x => x.scans), 1);
+      const sorted = [...exhibits].sort((a, b) => b.scans - a.scans);
+      document.getElementById('analytics-bars').innerHTML = sorted.map(item => {
+        const pct = Math.round((item.scans / maxScans) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-800">${item.emoji} ${item.code} — ${item.nameTh}</span>
+              <span class="font-bold text-sky-700">${item.scans.toLocaleString()} ครั้ง</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-sky-500 to-teal-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // VISITOR MOBILE EXPERIENCE (สแกน QR หน้าตู้ + แบบทดสอบทางเลือก)
+    // -----------------------------------------------------------------------
+    function renderVisitorSimulator() {
+      const list = document.getElementById('visitor-qr-simulator-list');
+      list.innerHTML = exhibits.map(item => {
+        const isActive = item.id === visitorCurrentExhibitId;
+        return `
+          <button onclick="scanExhibitQr(${item.id})" class="w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between ${
+            isActive
+              ? 'bg-sky-50 border-sky-500 ring-1 ring-sky-500'
+              : 'bg-white border-slate-200 hover:border-sky-300'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">${item.emoji}</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-mono font-bold text-sky-700">${item.code}</span>
+                  <span class="text-xs font-bold text-slate-900">${item.nameTh}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">${item.zone}</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+              item.status === 'published'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-slate-100 text-slate-500'
+            }">
+              ${item.status === 'published' ? 'สแกนดู' : item.status === 'hidden' ? 'ปิดตู้' : 'ยังไม่เผยแพร่'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function scanExhibitQr(id) {
+      visitorCurrentExhibitId = id;
+      visitorShowQuiz = false;
+      visitorSelectedChoice = null;
+      visitorDirectoryOpen = false;
+      isVideoPlaying = false;
+      const item = exhibits.find(x => x.id === id);
+      if (item && item.status === 'published') {
+        item.scans += 1;
+      }
+      renderVisitorSimulator();
+      renderVisitorPhone();
+    }
+
+    function setVisitorLang(lang) {
+      visitorLang = lang;
+      document.getElementById('v-lang-th').className = lang === 'th' ? 'px-2 py-0.5 rounded-md bg-sky-500 text-white' : 'px-2 py-0.5 rounded-md text-sky-300';
+      document.getElementById('v-lang-en').className = lang === 'en' ? 'px-2 py-0.5 rounded-md bg-sky-500 text-white' : 'px-2 py-0.5 rounded-md text-sky-300';
+      renderVisitorPhone();
+    }
+
+    function toggleLowNetworkMode() {
+      isLowNetwork = !isLowNetwork;
+      const btn = document.getElementById('btn-toggle-low-net');
+      const ind = document.getElementById('mobile-net-indicator');
+      if (isLowNetwork) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 transition-colors';
+        btn.textContent = '⚠️ เน็ตอ่อน (Lite Mode)';
+        ind.innerHTML = '<span class="text-amber-300">⚠️ สัญญาณอ่อน • โหมดประหยัดเน็ต</span>';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+        btn.textContent = 'เน็ตปกติ (4G/Wi-Fi)';
+        ind.innerHTML = '<span>5G • Aquarium Free Wi-Fi</span>';
+      }
+      renderVisitorPhone();
+    }
+
+    function toggleVisitorDirectory(open) {
+      visitorDirectoryOpen = open;
+      renderVisitorPhone();
+    }
+
+    function dismissPdpaBanner() {
+      document.getElementById('visitor-pdpa-banner').classList.add('hidden');
+    }
+
+    function togglePlayDemoVideo() {
+      isVideoPlaying = !isVideoPlaying;
+      renderVisitorPhone();
+    }
+
+    function startOptionalQuiz() {
+      visitorShowQuiz = true;
+      visitorSelectedChoice = null;
+      renderVisitorPhone();
+    }
+
+    function closeOptionalQuiz() {
+      visitorShowQuiz = false;
+      visitorSelectedChoice = null;
+      renderVisitorPhone();
+    }
+
+    function selectQuizChoice(idx) {
+      visitorSelectedChoice = idx;
+      renderVisitorPhone();
+    }
+
+    function renderVisitorPhone() {
+      const body = document.getElementById('visitor-mobile-body');
+      const item = exhibits.find(x => x.id === visitorCurrentExhibitId) || exhibits[0];
+      const isTh = visitorLang === 'th';
+
+      // 1. Directory / Map Drawer View (เผื่อผู้เข้าชมอยากดูตู้ถัดไปโดยไม่ต้องเบียดสแกน)
+      if (visitorDirectoryOpen) {
+        body.innerHTML = `
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-900">${isTh ? 'สำรวจจุดจัดแสดงทั้งหมด' : 'Explore All Exhibits'}</h3>
+              <button onclick="toggleVisitorDirectory(false)" class="text-xs font-semibold text-sky-600 px-2.5 py-1 rounded-lg bg-sky-50">
+                ${isTh ? 'กลับหน้าเดิม' : 'Back'}
+              </button>
+            </div>
+            <p class="text-xs text-slate-500">
+              ${isTh ? 'เลือกดูข้อมูลจุดจัดแสดงอื่นได้ทันที แม้คนมุงหน้าตู้หรือสแกนไม่ถนัด' : 'Browse any exhibit directly without re-scanning.'}
+            </p>
+            <div class="space-y-2.5 pt-1">
+              ${exhibits.filter(x => x.status === 'published').map(ex => `
+                <button onclick="scanExhibitQr(${ex.id})" class="w-full text-left bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3 hover:border-sky-400">
+                  <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${ex.colorGrad} text-white flex items-center justify-center text-xl shrink-0">
+                    ${ex.emoji}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[11px] font-mono font-bold text-sky-600">${ex.code} • ${ex.zone}</div>
+                    <div class="font-bold text-sm text-slate-900 truncate">${isTh ? ex.nameTh : ex.nameEn}</div>
+                  </div>
+                  <span class="text-slate-400 text-sm">›</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. Hidden / Unpublished Exhibit Fallback
+      if (item.status !== 'published') {
+        body.innerHTML = `
+          <div class="p-6 text-center space-y-4 mt-8">
+            <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">🛠️</div>
+            <h3 class="font-bold text-base text-slate-900">
+              ${isTh ? 'จุดจัดแสดงนี้อยู่ระหว่างปรับปรุงข้อมูล' : 'Exhibit Temporarily Unavailable'}
+            </h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              ${isTh
+                ? `จุดจัดแสดง ${item.code} (${item.nameTh}) กำลังอัปเดตสื่อการเรียนรู้หรือดูแลระบบตู้จัดแสดง คุณสามารถเลือกชมจุดอื่น ๆ ในพิพิธภัณฑ์ได้ทันที`
+                : `Exhibit ${item.code} is currently being updated. You can explore other exhibits nearby.`}
+            </p>
+            <button onclick="toggleVisitorDirectory(true)" class="w-full py-3 rounded-2xl bg-sky-600 text-white font-semibold text-sm shadow">
+              ${isTh ? 'ดูจุดจัดแสดงอื่น ๆ' : 'Browse Other Exhibits'}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Optional Quiz Modal / View (แบบทดสอบทางเลือก เล่นจบแล้วปิดได้เลย ไม่เก็บข้อมูล)
+      if (visitorShowQuiz && item.quizEnabled) {
+        const question = isTh ? item.quizQTh : item.quizQEn;
+        const options = isTh ? item.quizOptsTh : item.quizOptsEn;
+        const answered = visitorSelectedChoice !== null;
+        const isCorrect = visitorSelectedChoice === item.quizAns;
+
+        body.innerHTML = `
+          <div class="p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">
+                ${isTh ? 'กิจกรรมเสริม (ไม่บังคับ)' : 'Optional Mini Quiz'}
+              </span>
+              <button onclick="closeOptionalQuiz()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">
+                ✕ ${isTh ? 'ปิด' : 'Close'}
+              </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <div class="text-xs font-semibold text-sky-700">${item.emoji} ${isTh ? item.nameTh : item.nameEn}</div>
+              <h3 class="font-bold text-base text-slate-900 leading-snug">${question}</h3>
+
+              <div class="space-y-2.5">
+                ${options.map((opt, idx) => {
+                  let btnClass = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-sky-50';
+                  if (answered) {
+                    if (idx === item.quizAns) {
+                      btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                    } else if (idx === visitorSelectedChoice) {
+                      btnClass = 'bg-rose-50 border-rose-400 text-rose-900';
+                    } else {
+                      btnClass = 'bg-slate-50 border-slate-200 text-slate-400';
+                    }
+                  }
+                  return `
+                    <button onclick="selectQuizChoice(${idx})" ${answered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border text-sm transition-all flex items-center justify-between ${btnClass}">
+                      <span>${opt}</span>
+                      ${answered && idx === item.quizAns ? '<span>✓</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${answered ? `
+                <div class="p-3.5 rounded-2xl ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'} text-xs leading-relaxed">
+                  <strong>${isCorrect ? (isTh ? '🎉 เยี่ยมมาก! ตอบถูกต้อง' : '🎉 Great job! Correct!') : (isTh ? '💡 เกือบถูกแล้ว!' : '💡 Nice try!')}</strong>
+                  <p class="mt-1">${isTh ? item.funFactTh : item.funFactEn}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button onclick="closeOptionalQuiz()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs">
+                    ${isTh ? 'กลับหน้าข้อมูลตู้' : 'Back to Exhibit'}
+                  </button>
+                  <button onclick="toggleVisitorDirectory(true)" class="py-2.5 rounded-xl bg-sky-600 text-white font-semibold text-xs">
+                    ${isTh ? 'ชมตู้ถัดไป ›' : 'Next Exhibit ›'}
+                  </button>
+                </div>
+              ` : `
+                <p class="text-[11px] text-slate-400 text-center">
+                  ${isTh ? 'ไม่ต้องกรอกชื่อหรือสมัครสมาชิก เล่นสนุกแล้วเดินชมต่อได้เลย' : 'No sign-up required. Just tap to answer!'}
+                </p>
+              `}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 4. Main Exhibit View (หน้าหลักเมื่อสแกน QR หน้าตู้)
+      body.innerHTML = `
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br ${item.colorGrad} text-white p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-white/90 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/20 backdrop-blur-sm">${item.code}</span>
+            <span>${item.zone}</span>
+          </div>
+          <div class="flex items-center gap-3.5 mt-2">
+            <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl shadow-inner shrink-0">
+              ${item.emoji}
+            </div>
+            <div>
+              <h1 class="text-xl font-bold leading-tight">${isTh ? item.nameTh : item.nameEn}</h1>
+              <p class="text-xs italic text-white/85 mt-0.5">${item.sciName}</p>
+            </div>
+          </div>
+          <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/20 text-[11px] font-medium">
+            <span>🛡️ ${item.iucn}</span>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- AI Video / Audio Guide Player (รองรับโหมดเน็ตอ่อน) -->
+          <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+            ${isLowNetwork ? `
+              <div class="p-4 bg-amber-50/80 border-b border-amber-200 flex items-start gap-2.5">
+                <span class="text-base">📶</span>
+                <div class="text-xs text-amber-900">
+                  <div class="font-bold">${isTh ? 'โหมดประหยัดอินเทอร์เน็ตทำงานอัตโนมัติ' : 'Low-Bandwidth Text Mode Active'}</div>
+                  <p class="text-[11px] text-amber-800 mt-0.5">${isTh ? 'พักการโหลดวิดีโอชั่วคราวเพื่อให้คุณอ่านสรุปเนื้อหาด้านล่างได้ทันที' : 'Video paused to save data. Read the full summary below.'}</p>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-slate-900 aspect-video relative flex flex-col items-center justify-center text-white p-4 text-center">
+                ${isVideoPlaying ? `
+                  <div class="space-y-2 animate-pulse">
+                    <div class="text-3xl">${item.emoji}</div>
+                    <div class="text-xs font-semibold text-sky-300">${isTh ? 'กำลังเล่นวิดีโอบรรยาย AI...' : 'Playing AI Narrated Video...'}</div>
+                    <p class="text-[11px] text-slate-300 bg-black/60 px-3 py-1 rounded-lg max-w-[280px]">
+                      "${(isTh ? item.descTh : item.descEn).slice(0, 75)}..."
+                    </p>
+                  </div>
+                  <button onclick="togglePlayDemoVideo()" class="mt-3 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-semibold">
+                    ❚❚ ${isTh ? 'หยุดชั่วคราว' : 'Pause'}
+                  </button>
+                ` : `
+                  <button onclick="togglePlayDemoVideo()" class="w-12 h-12 rounded-full bg-sky-500 hover:bg-sky-400 text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105">
+                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="text-xs font-semibold mt-2.5">${isTh ? 'ดูวิดีโอแนะนำสัตว์น้ำ (AI Voice + Subtitles)' : 'Watch AI Guided Video'}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${item.videoDuration}</div>
+                `}
+              </div>
+            `}
+
+            <!-- Readable Summary (อ่านง่ายไม่ต้องเพ่งป้ายหน้าตู้) -->
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">${isTh ? 'ข้อมูลน่ารู้ประจำจุดจัดแสดง' : 'About This Species'}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">✓ ตรวจสอบโดยนักวิชาการ</span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                ${isTh ? item.descTh : item.descEn}
+              </p>
+
+              <!-- Fun Fact Box -->
+              <div class="p-3 rounded-2xl bg-sky-50 border border-sky-100 text-xs text-sky-900">
+                <span class="font-bold">💡 Fun Fact: </span>
+                <span>${isTh ? item.funFactTh : item.funFactEn}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Quiz Call-to-Action (ไม่บังคับทำ!) -->
+          ${item.quizEnabled ? `
+            <div class="bg-gradient-to-r from-teal-600 to-sky-600 rounded-3xl p-4 text-white shadow-sm">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-semibold text-teal-100">${isTh ? 'กิจกรรมเสริม (ไม่บังคับ)' : 'Optional Activity'}</div>
+                  <div class="font-bold text-sm mt-0.5">${isTh ? 'ลองทายคำถามสั้น ๆ หน้าตู้?' : 'Try a quick 1-question quiz?'}</div>
+                </div>
+                <button onclick="startOptionalQuiz()" class="px-3.5 py-2 rounded-xl bg-white text-sky-800 font-bold text-xs shadow hover:bg-sky-50 shrink-0">
+                  ${isTh ? 'เล่นเลย' : 'Start'}
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Bottom Navigation Action -->
+          <button onclick="toggleVisitorDirectory(true)" class="w-full py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-100 transition-colors">
+            ${isTh ? 'เดินชมต่อ • ดูรายการจุดจัดแสดงอื่น ๆ' : 'Explore Other Exhibits'}
+          </button>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // TOAST NOTIFICATION HELPER
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        info: 'bg-slate-900 text-white border-slate-700',
+        warning: 'bg-amber-900 text-white border-amber-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs font-medium flex items-center gap-2 transition-all transform translate-y-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : 'ℹ️'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Initial Render on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderExhibitsTable();
+      renderVisitorSimulator();
+      renderVisitorPhone();
+    });
+  </script>
+</body>
+</html>
