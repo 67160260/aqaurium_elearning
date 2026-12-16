@@ -1,0 +1,103 @@
+<mxfile>
+  <diagram id="PEg1HbR5CFdInzwle4ya" name="Page-1">
+    <mxGraphModel dx="822" dy="1018" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-10" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-1" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="K_UjOFzGRUx5H-dg1PNp-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-11" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-1" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.417;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="ผู้เข้าชม&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="50" x="130" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-17" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-18" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-19" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-20" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-21" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-22" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-23" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-4" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-4" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="ผู้ดูแลระบบ" vertex="1">
+          <mxGeometry height="100" width="50" x="110" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-13" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-14" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-15" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-16" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Qj6kGUU19Od46TSQ92op-1" edge="1" parent="1" source="K_UjOFzGRUx5H-dg1PNp-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="เจ้าหน้าที่" vertex="1">
+          <mxGeometry height="100" width="50" x="110" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-8" parent="1" style="html=1;whiteSpace=wrap;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="890" width="295" x="290" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#000000;" value="&lt;span style=&quot;font-family: &amp;quot;Segoe WPC&amp;quot;, &amp;quot;Segoe UI&amp;quot;, sans-serif; text-align: start; white-space: nowrap;&quot;&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;ระบบ E-Learning สำหรับ Aquarium&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="407.5" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="K_UjOFzGRUx5H-dg1PNp-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;ดูข้อมูลและสื่อการเรียนรู้&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;ประจำจุดจัดแสดง&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;ทำแบบทดสอบและ&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;รับใบ Certificate&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;สร้างและตรวจแก้สื่อการเรียนรู้&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;จัดการจุดจัดแสดงและ&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;Dynamic QR Code&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="463" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;ดูสถิติการใช้งานเชิงลึก&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;แนวโน้ม ยอดสรุปต่าง ๆ&amp;nbsp;&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-15" edge="1" parent="1" source="Hq01lrR84aKGzEsXE5ZS-6" style="edgeStyle=none;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="Hq01lrR84aKGzEsXE5ZS-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-3" edge="1" parent="1" source="Hq01lrR84aKGzEsXE5ZS-6" style="edgeStyle=none;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="PlZJEa_-pUVybno1NVWD-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Hq01lrR84aKGzEsXE5ZS-6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="ระบบ AI สร้างสื่อ&amp;nbsp;" vertex="1">
+          <mxGeometry height="100" width="50" x="690" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;จัดการเงื่อนไขและรูปแบบ&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;Certificate&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;จัดการแบบทดสอบ&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;ประจำจุดแสดง&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;จัดการผู้ใช้ในระบบ&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="PlZJEa_-pUVybno1NVWD-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;fillColor=none;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;ดูสถิติการใช้งานทั่วไป&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;พฤติกรรมการเรียนรู้&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="337.5" y="660" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
